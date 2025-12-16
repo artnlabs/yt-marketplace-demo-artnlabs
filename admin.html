@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | ARTN LABS® Marketplace</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== GLOBAL STYLES ===== */
+        :root {
+            --primary: #0a0a0a;
+            --secondary: #1a1a1a;
+            --accent: #c9a35e;
+            --accent-light: #e6c27e;
+            --text: #f5f5f5;
+            --text-light: #b0b0b0;
+            --success: #28a745;
+            --danger: #dc3545;
+            --border: #333;
+            --shadow: rgba(0, 0, 0, 0.5);
+            --card-bg: #151515;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary);
+            color: var(--text);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Background watermark */
+        body::before {
+            content: "ARTN LABS CARD";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 12vw;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.03);
+            z-index: -1;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        /* ===== UTILITY CLASSES ===== */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: var(--accent);
+            color: var(--primary);
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-light);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(201, 163, 94, 0.1);
+        }
+
+        .btn-danger {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .btn-danger:hover {
+            background-color: rgba(220, 53, 69, 0.3);
+        }
+
+        .btn-success {
+            background-color: rgba(40, 167, 69, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .btn-success:hover {
+            background-color: rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background-color: rgba(40, 167, 69, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .badge-danger {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .badge-neutral {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            border: 1px solid var(--border);
+        }
+
+        /* ===== HEADER & NAVIGATION ===== */
+        header {
+            background-color: var(--secondary);
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            padding: 5px;
+        }
+
+        .logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .brand-info h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .brand-info p {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+            padding: 5px 0;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--accent);
+        }
+
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--accent);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .demo-label {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--accent);
+            color: var(--primary);
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border-radius: 4px;
+            z-index: 101;
+        }
+
+        /* ===== ADMIN PANEL ===== */
+        .admin-login {
+            max-width: 500px;
+            margin: 100px auto;
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 15px 30px var(--shadow);
+            display: none;
+        }
+
+        .admin-login.active {
+            display: block;
+        }
+
+        .admin-login h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--accent);
+            font-size: 1.8rem;
+        }
+
+        .login-form {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: var(--secondary);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text);
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .login-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .admin-section {
+            display: none;
+            padding: 40px 0;
+            min-height: calc(100vh - 200px);
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .admin-header h2 {
+            font-size: 2rem;
+            background: linear-gradient(to right, var(--accent), var(--accent-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .admin-welcome {
+            color: var(--text-light);
+        }
+
+        /* ===== ADMIN TABS ===== */
+        .admin-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .admin-tab {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 500;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .admin-tab:hover {
+            color: var(--accent);
+        }
+
+        .admin-tab.active {
+            color: var(--accent);
+        }
+
+        .admin-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--accent);
+        }
+
+        /* ===== ADMIN CONTENT ===== */
+        .admin-content {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            margin-bottom: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ===== CHANNEL MANAGEMENT ===== */
+        .channel-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            grid-column: 1 / -1;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+
+        .image-preview {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .image-preview-item {
+            width: 80px;
+            height: 60px;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .image-preview-item.active {
+            border-color: var(--accent);
+        }
+
+        .image-preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .channel-list {
+            margin-top: 30px;
+        }
+
+        .channel-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .channel-table th, .channel-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        .channel-table th {
+            background-color: rgba(255, 255, 255, 0.05);
+            font-weight: 600;
+            color: var(--accent-light);
+        }
+
+        .channel-table tr:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .channel-thumbnail {
+            width: 80px;
+            height: 45px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .channel-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        /* ===== CATEGORY MANAGEMENT ===== */
+        .category-management {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .add-category-form {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .category-list {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .category-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--secondary);
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .category-item .delete-category {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 0;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== PASSWORD MANAGEMENT ===== */
+        .password-form {
+            max-width: 500px;
+        }
+
+        .password-strength {
+            height: 4px;
+            background-color: var(--border);
+            border-radius: 2px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--danger);
+            transition: width 0.3s, background-color 0.3s;
+        }
+
+        .password-strength-bar.weak {
+            width: 33%;
+            background-color: var(--danger);
+        }
+
+        .password-strength-bar.medium {
+            width: 66%;
+            background-color: #ffc107;
+        }
+
+        .password-strength-bar.strong {
+            width: 100%;
+            background-color: var(--success);
+        }
+
+        .password-hint {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        /* ===== DASHBOARD ===== */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: var(--secondary);
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .recent-submissions {
+            margin-top: 30px;
+        }
+
+        /* ===== NOTIFICATION ===== */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: var(--secondary);
+            border-left: 4px solid var(--accent);
+            border-radius: 4px;
+            box-shadow: 0 5px 15px var(--shadow);
+            z-index: 1000;
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .notification.active {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background-color: var(--secondary);
+            padding: 30px 0;
+            border-top: 1px solid var(--border);
+            margin-top: 50px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-logo img {
+            width: 40px;
+            height: 40px;
+        }
+
+        .footer-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        .footer-info p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* ===== RESPONSIVE STYLES ===== */
+        @media (max-width: 768px) {
+            nav ul {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background-color: var(--secondary);
+                flex-direction: column;
+                padding: 20px;
+                box-shadow: 0 10px 20px var(--shadow);
+                border-top: 1px solid var(--border);
+            }
+            
+            nav ul.active {
+                display: flex;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .admin-tabs {
+                flex-direction: column;
+            }
+            
+            .admin-tab {
+                padding: 12px 20px;
+                text-align: left;
+            }
+            
+            .channel-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .category-management {
+                flex-direction: column;
+            }
+            
+            .admin-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .admin-login {
+                padding: 25px;
+                margin: 50px auto;
+            }
+            
+            .login-actions {
+                flex-direction: column;
+            }
+            
+            .login-actions .btn {
+                width: 100%;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- DEMO WEBSITE LABEL -->
+    <div class="demo-label">ADMIN PANEL</div>
+    
+    <!-- HEADER -->
+    <header>
+        <div class="container header-content">
+            <div class="logo-container">
+                <div class="logo">
+                    <img src="https://i.ibb.co/YBS9X12H/1765857060136.png" alt="ARTN LABS Logo">
+                </div>
+                <div class="brand-info">
+                    <h1>ARTN LABS®</h1>
+                    <p>Engineering Smart Digital Systems</p>
+                </div>
+            </div>
+            
+            <button class="mobile-menu-btn" id="mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <nav>
+                <ul id="nav-menu">
+                    <li><a href="index.html">Buy Channels</a></li>
+                    <li><a href="sell.html">Sell Channel</a></li>
+                    <li><a href="admin.html" class="active">Admin</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <!-- ADMIN LOGIN (Initially visible) -->
+    <div class="admin-login active" id="admin-login">
+        <h2>Admin Panel Login</h2>
+        <div class="login-form">
+            <div class="form-group">
+                <label for="admin-password">Password</label>
+                <input type="password" id="admin-password" class="form-control" placeholder="Enter admin password">
+                <div class="password-hint">ENTER  password:      </div>
+            </div>
+        </div>
+        <div class="login-actions">
+            <button class="btn" id="login-btn">Login</button>
+            <button class="btn btn-secondary" id="back-to-site">Back to Site</button>
+        </div>
+    </div>
+    
+    <!-- ADMIN PANEL (Initially hidden) -->
+    <div class="admin-section" id="admin-panel">
+        <div class="container">
+            <div class="admin-header">
+                <h2>Admin Dashboard</h2>
+                <div class="admin-actions">
+                    <span class="admin-welcome" id="admin-welcome">Welcome, Admin</span>
+                    <button class="btn btn-secondary btn-small" id="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Admin Tabs -->
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-tab="dashboard">Dashboard</button>
+                <button class="admin-tab" data-tab="channels">Channel Management</button>
+                <button class="admin-tab" data-tab="categories">Category Management</button>
+                <button class="admin-tab" data-tab="password">Password Settings</button>
+            </div>
+            
+            <!-- Tab Contents -->
+            <div class="admin-content">
+                
+                <!-- Dashboard Tab -->
+                <div class="tab-content active" id="dashboard-tab">
+                    <h3 style="margin-bottom: 20px;">System Overview</h3>
+                    
+                    <div class="dashboard-stats">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-play-circle"></i>
+                            </div>
+                            <div class="stat-value" id="total-channels">0</div>
+                            <div class="stat-label">Total Channels</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-rupee-sign"></i>
+                            </div>
+                            <div class="stat-value" id="total-value">₹0</div>
+                            <div class="stat-label">Total Listings Value</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-value" id="monetized-channels">0</div>
+                            <div class="stat-label">Monetized Channels</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-tags"></i>
+                            </div>
+                            <div class="stat-value" id="total-categories">0</div>
+                            <div class="stat-label">Categories</div>
+                        </div>
+                    </div>
+                    
+                    <div class="recent-submissions">
+                        <h4>Recent Channel Submissions</h4>
+                        <div id="recent-submissions-list" style="margin-top: 15px; color: var(--text-light); font-style: italic;">
+                            No recent submissions found.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Channel Management Tab -->
+                <div class="tab-content" id="channels-tab">
+                    <h3 style="margin-bottom: 20px;">Add / Edit Channel</h3>
+                    
+                    <form id="channel-form">
+                        <input type="hidden" id="channel-id" value="">
+                        
+                        <div class="channel-form">
+                            <div class="form-group">
+                                <label for="channel-name">Channel Name *</label>
+                                <input type="text" id="channel-name" class="form-control" placeholder="Enter channel name" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="channel-subscribers">Subscribers *</label>
+                                <input type="number" id="channel-subscribers" class="form-control" placeholder="e.g., 50000" min="1" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="channel-price">Price (₹) *</label>
+                                <input type="number" id="channel-price" class="form-control" placeholder="e.g., 500000" min="0" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="channel-category">Category *</label>
+                                <select id="channel-category" class="form-control" required>
+                                    <option value="">Select category</option>
+                                    <!-- Categories loaded dynamically -->
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="channel-link">YouTube Link *</label>
+                                <input type="url" id="channel-link" class="form-control" placeholder="https://youtube.com/c/ChannelName" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Monetization Status *</label>
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="channel-monetized">
+                                    <label for="channel-monetized">Channel is monetized</label>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group full-width">
+                                <label for="channel-description">Description</label>
+                                <textarea id="channel-description" class="form-control" rows="3" placeholder="Enter channel description"></textarea>
+                            </div>
+                            
+                            <div class="form-group full-width">
+                                <label for="channel-image">Channel Image URL</label>
+                                <input type="url" id="channel-image" class="form-control" placeholder="https://example.com/channel-image.jpg">
+                                <div class="form-hint">Paste direct image URL or select from sample images below</div>
+                                
+                                <!-- Sample Image URLs -->
+                                <div class="image-preview" id="sample-images">
+                                    <!-- Sample images will be loaded dynamically -->
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="submit" class="btn" id="save-channel">
+                                    <i class="fas fa-save"></i> Save Channel
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="clear-form">
+                                    <i class="fas fa-times"></i> Clear Form
+                                </button>
+                                <button type="button" class="btn btn-danger" id="cancel-edit" style="display: none;">
+                                    <i class="fas fa-ban"></i> Cancel Edit
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <div class="channel-list">
+                        <h3>Existing Channels</h3>
+                        <div class="channel-table-container">
+                            <table class="channel-table">
+                                <thead>
+                                    <tr>
+                                        <th>Image</th>
+                                        <th>Name</th>
+                                        <th>Subscribers</th>
+                                        <th>Price</th>
+                                        <th>Category</th>
+                                        <th>Monetized</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="channels-table-body">
+                                    <!-- Channels will be loaded dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Category Management Tab -->
+                <div class="tab-content" id="categories-tab">
+                    <div class="category-management">
+                        <div class="add-category-form">
+                            <h3 style="margin-bottom: 20px;">Add New Category</h3>
+                            <div class="form-group">
+                                <label for="new-category">Category Name</label>
+                                <input type="text" id="new-category" class="form-control" placeholder="Enter new category name">
+                            </div>
+                            <button class="btn" id="add-category-btn">
+                                <i class="fas fa-plus"></i> Add Category
+                            </button>
+                        </div>
+                        
+                        <div class="category-list">
+                            <h3 style="margin-bottom: 20px;">Existing Categories</h3>
+                            <div class="category-items" id="categories-list">
+                                <!-- Categories will be loaded dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Password Settings Tab -->
+                <div class="tab-content" id="password-tab">
+                    <h3 style="margin-bottom: 20px;">Change Admin Password</h3>
+                    
+                    <div class="password-form">
+                        <div class="form-group">
+                            <label for="current-password">Current Password *</label>
+                            <input type="password" id="current-password" class="form-control" placeholder="Enter current password">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="new-password">New Password *</label>
+                            <input type="password" id="new-password" class="form-control" placeholder="Enter new password">
+                            <div class="password-strength">
+                                <div class="password-strength-bar" id="password-strength-bar"></div>
+                            </div>
+                            <div class="password-hint">Password must be at least 8 characters long</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="confirm-password">Confirm New Password *</label>
+                            <input type="password" id="confirm-password" class="form-control" placeholder="Confirm new password">
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button class="btn" id="change-password-btn">
+                                <i class="fas fa-key"></i> Change Password
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <img src="https://i.ibb.co/YBS9X12H/1765857060136.png" alt="ARTN LABS Logo">
+                    <div class="footer-info">
+                        <h3>ARTN LABS®</h3>
+                        <p>Engineering Smart Digital Systems</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                &copy; 2023 ARTN LABS®. All rights reserved. | Restricted Access - Admin Panel
+            </div>
+        </div>
+    </footer>
+    
+    <!-- NOTIFICATION -->
+    <div class="notification" id="notification"></div>
+    
+    <script>
+        // ===== GLOBAL VARIABLES =====
+        const ADMIN_PASSWORD_KEY = "admin_password";
+        const DEFAULT_PASSWORD = "ashuk2701";
+        const CHANNELS_KEY = "yt_channels";
+        const CATEGORIES_KEY = "yt_categories";
+        const SUBMISSIONS_KEY = "channel_submissions";
+        
+        // Sample image URLs for channel images
+        const SAMPLE_IMAGES = [
+            "https://images.unsplash.com/photo-1611224923853-80b023f02d71?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+            "https://images.unsplash.com/photo-1511512578047-dfb367046420?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+            "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+            "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+            "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+            "https://images.unsplash.com/photo-1511379938547-c1f69419868d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+        ];
+        
+        // Current editing channel ID
+        let editingChannelId = null;
+        
+        // ===== INITIALIZE ADMIN PANEL =====
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize data if not exists
+            initializeData();
+            
+            // Setup mobile menu
+            document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+                document.getElementById('nav-menu').classList.toggle('active');
+            });
+            
+            // Setup login functionality
+            setupLogin();
+            
+            // Setup back to site button
+            document.getElementById('back-to-site').addEventListener('click', function() {
+                window.location.href = 'index.html';
+            });
+            
+            // Setup logout button
+            document.getElementById('logout-btn').addEventListener('click', logout);
+            
+            // Setup admin tabs
+            setupAdminTabs();
+            
+            // Setup channel form
+            setupChannelForm();
+            
+            // Setup category management
+            setupCategoryManagement();
+            
+            // Setup password change
+            setupPasswordChange();
+            
+            // Load sample images
+            loadSampleImages();
+        });
+        
+        // ===== DATA INITIALIZATION =====
+        function initializeData() {
+            // Initialize admin password if not exists
+            if (!localStorage.getItem(ADMIN_PASSWORD_KEY)) {
+                localStorage.setItem(ADMIN_PASSWORD_KEY, DEFAULT_PASSWORD);
+            }
+            
+            // Initialize channels if not exists
+            if (!localStorage.getItem(CHANNELS_KEY)) {
+                // Use the same default channels as index.html
+                const defaultChannels = [
+                    {
+                        id: 1,
+                        name: "Tech Reviews Pro",
+                        subscribers: 125000,
+                        monetized: true,
+                        category: "Tech",
+                        price: 450000,
+                        link: "https://youtube.com/c/TechReviewsPro",
+                        image: SAMPLE_IMAGES[0],
+                        description: "High-quality tech reviews and gadget unboxings"
+                    },
+                    {
+                        id: 2,
+                        name: "Gaming Universe",
+                        subscribers: 250000,
+                        monetized: true,
+                        category: "Gaming",
+                        price: 750000,
+                        link: "https://youtube.com/c/GamingUniverse",
+                        image: SAMPLE_IMAGES[1],
+                        description: "Gameplay, walkthroughs and esports coverage"
+                    },
+                    {
+                        id: 3,
+                        name: "Finance Simplified",
+                        subscribers: 85000,
+                        monetized: false,
+                        category: "Finance",
+                        price: 180000,
+                        link: "https://youtube.com/c/FinanceSimplified",
+                        image: SAMPLE_IMAGES[2],
+                        description: "Personal finance and investment advice"
+                    }
+                ];
+                localStorage.setItem(CHANNELS_KEY, JSON.stringify(defaultChannels));
+            }
+            
+            // Initialize categories if not exists
+            if (!localStorage.getItem(CATEGORIES_KEY)) {
+                const defaultCategories = [
+                    "Gaming", "Education", "Music", "Shorts", 
+                    "Tech", "News", "Finance", "Comedy", "Vlog"
+                ];
+                localStorage.setItem(CATEGORIES_KEY, JSON.stringify(defaultCategories));
+            }
+        }
+        
+        // ===== LOGIN FUNCTIONALITY =====
+        function setupLogin() {
+            document.getElementById('login-btn').addEventListener('click', function() {
+                const enteredPassword = document.getElementById('admin-password').value;
+                const storedPassword = localStorage.getItem(ADMIN_PASSWORD_KEY);
+                
+                if (enteredPassword === storedPassword) {
+                    // Successful login
+                    showNotification('Login successful! Welcome to Admin Panel.', 'success');
+                    
+                    // Hide login, show admin panel
+                    document.getElementById('admin-login').classList.remove('active');
+                    document.getElementById('admin-panel').classList.add('active');
+                    
+                    // Load admin data
+                    loadDashboardStats();
+                    loadChannelsTable();
+                    loadCategoriesList();
+                    loadCategoryDropdown();
+                    
+                    // Set welcome message
+                    document.getElementById('admin-welcome').textContent = `Welcome, Admin | Last login: ${new Date().toLocaleString()}`;
+                } else {
+                    // Failed login
+                    showNotification('Incorrect password. Please try again.', 'error');
+                    document.getElementById('admin-password').value = '';
+                    document.getElementById('admin-password').focus();
+                }
+            });
+            
+            // Allow login with Enter key
+            document.getElementById('admin-password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('login-btn').click();
+                }
+            });
+        }
+        
+        function logout() {
+            // Hide admin panel, show login
+            document.getElementById('admin-panel').classList.remove('active');
+            document.getElementById('admin-login').classList.add('active');
+            
+            // Clear password field
+            document.getElementById('admin-password').value = '';
+            
+            showNotification('Logged out successfully.', 'info');
+        }
+        
+        // ===== ADMIN TABS =====
+        function setupAdminTabs() {
+            const tabs = document.querySelectorAll('.admin-tab');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remove active class from all tabs
+                    tabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    
+                    // Hide all tab contents
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // Show corresponding tab content
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                    
+                    // Refresh data if needed
+                    if (tabId === 'dashboard') {
+                        loadDashboardStats();
+                    } else if (tabId === 'channels') {
+                        loadChannelsTable();
+                    } else if (tabId === 'categories') {
+                        loadCategoriesList();
+                    }
+                });
+            });
+        }
+        
+        // ===== DASHBOARD FUNCTIONS =====
+        function loadDashboardStats() {
+            const channels = JSON.parse(localStorage.getItem(CHANNELS_KEY)) || [];
+            const categories = JSON.parse(localStorage.getItem(CATEGORIES_KEY)) || [];
+            const submissions = JSON.parse(localStorage.getItem(SUBMISSIONS_KEY)) || [];
+            
+            // Update stats
+            document.getElementById('total-channels').textContent = channels.length;
+            
+            // Calculate total value
+            const totalValue = channels.reduce((sum, channel) => sum + channel.price, 0);
+            document.getElementById('total-value').textContent = `₹${totalValue.toLocaleString('en-IN')}`;
+            
+            // Count monetized channels
+            const monetizedCount = channels.filter(channel => channel.monetized).length;
+            document.getElementById('monetized-channels').textContent = monetizedCount;
+            
+            // Count categories
+            document.getElementById('total-categories').textContent = categories.length;
+            
+            // Load recent submissions
+            loadRecentSubmissions(submissions);
+        }
+        
+        function loadRecentSubmissions(submissions) {
+            const container = document.getElementById('recent-submissions-list');
+            
+            if (submissions.length === 0) {
+                container.innerHTML = '<p>No recent submissions found.</p>';
+                return;
+            }
+            
+            // Show last 5 submissions
+            const recentSubmissions = submissions.slice(-5).reverse();
+            let html = '';
+            
+            recentSubmissions.forEach((submission, index) => {
+                const date = new Date(submission.timestamp).toLocaleDateString();
+                html += `
+                    <div style="background-color: var(--secondary); padding: 10px; border-radius: 5px; margin-bottom: 10px; border-left: 3px solid var(--accent);">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <strong>${submission.channelLink}</strong>
+                            <span style="font-size: 0.8rem; color: var(--text-light);">${date}</span>
+                        </div>
+                        <div style="font-size: 0.9rem;">
+                            Subscribers: ${submission.subscribers} | 
+                            Monetized: ${submission.monetized === 'yes' ? 'Yes' : 'No'} | 
+                            Price: ${submission.price}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // ===== CHANNEL MANAGEMENT =====
+        function setupChannelForm() {
+            const form = document.getElementById('channel-form');
+            const clearBtn = document.getElementById('clear-form');
+            const cancelEditBtn = document.getElementById('cancel-edit');
+            
+            // Form submission
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveChannel();
+            });
+            
+            // Clear form
+            clearBtn.addEventListener('click', function() {
+                clearChannelForm();
+            });
+            
+            // Cancel edit
+            cancelEditBtn.addEventListener('click', function() {
+                cancelEditChannel();
+            });
+            
+            // Load category dropdown
+            loadCategoryDropdown();
+        }
+        
+        function loadCategoryDropdown() {
+            const categories = JSON.parse(localStorage.getItem(CATEGORIES_KEY)) || [];
+            const dropdown = document.getElementById('channel-category');
+            
+            // Clear existing options except the first one
+            while (dropdown.options.length > 1) {
+                dropdown.remove(1);
+            }
+            
+            // Add each category as an option
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                dropdown.appendChild(option);
+            });
+        }
+        
+        function loadChannelsTable() {
+            const channels = JSON.parse(localStorage.getItem(CHANNELS_KEY)) || [];
+            const tbody = document.getElementById('channels-table-body');
+            
+            // Clear existing rows
+            tbody.innerHTML = '';
+            
+            if (channels.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 30px; color: var(--text-light);">
+                            No channels found. Add your first channel above.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Add each channel as a row
+            channels.forEach(channel => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>
+                        <div class="channel-thumbnail">
+                            <img src="${channel.image}" alt="${channel.name}">
+                        </div>
+                    </td>
+                    <td>${channel.name}</td>
+                    <td>${channel.subscribers.toLocaleString()}</td>
+                    <td>₹${channel.price.toLocaleString('en-IN')}</td>
+                    <td><span class="badge badge-neutral">${channel.category}</span></td>
+                    <td>
+                        ${channel.monetized ? 
+                            '<span class="badge badge-success">Yes</span>' : 
+                            '<span class="badge badge-danger">No</span>'
+                        }
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary btn-small edit-channel" data-id="${channel.id}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-small delete-channel" data-id="${channel.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+            
+            // Add event listeners to edit and delete buttons
+            document.querySelectorAll('.edit-channel').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const channelId = parseInt(this.getAttribute('data-id'));
+                    editChannel(channelId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-channel').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const channelId = parseInt(this.getAttribute('data-id'));
+                    deleteChannel(channelId);
+                });
+            });
+        }
+        
+        function saveChannel() {
+            // Get form values
+            const channelId = document.getElementById('channel-id').value;
+            const name = document.getElementById('channel-name').value;
+            const subscribers = parseInt(document.getElementById('channel-subscribers').value);
+            const price = parseInt(document.getElementById('channel-price').value);
+            const category = document.getElementById('channel-category').value;
+            const link = document.getElementById('channel-link').value;
+            const monetized = document.getElementById('channel-monetized').checked;
+            const description = document.getElementById('channel-description').value;
+            const image = document.getElementById('channel-image').value || SAMPLE_IMAGES[0];
+            
+            // Validate form
+            if (!name || !subscribers || !price || !category || !link) {
+                showNotification('Please fill all required fields.', 'error');
+                return;
+            }
+            
+            // Get existing channels
+            const channels = JSON.parse(localStorage.getItem(CHANNELS_KEY)) || [];
+            
+            if (channelId) {
+                // Edit existing channel
+                const index = channels.findIndex(channel => channel.id === parseInt(channelId));
+                if (index !== -1) {
+                    channels[index] = {
+                        ...channels[index],
+                        name,
+                        subscribers,
+                        price,
+                        category,
+                        link,
+                        monetized,
+                        description,
+                        image
+                    };
+                }
+                showNotification('Channel updated successfully!', 'success');
+            } else {
+                // Add new channel
+                const newId = channels.length > 0 ? Math.max(...channels.map(c => c.id)) + 1 : 1;
+                const newChannel = {
+                    id: newId,
+                    name,
+                    subscribers,
+                    price,
+                    category,
+                    link,
+                    monetized,
+                    description,
+                    image
+                };
+                channels.push(newChannel);
+                showNotification('Channel added successfully!', 'success');
+            }
+            
+            // Save to localStorage
+            localStorage.setItem(CHANNELS_KEY, JSON.stringify(channels));
+            
+            // Clear form and refresh table
+            clearChannelForm();
+            loadChannelsTable();
+            loadDashboardStats();
+        }
+        
+        function editChannel(channelId) {
+            const channels = JSON.parse(localStorage.getItem(CHANNELS_KEY)) || [];
+            const channel = channels.find(c => c.id === channelId);
+            
+            if (!channel) {
+                showNotification('Channel not found.', 'error');
+                return;
+            }
+            
+            // Fill form with channel data
+            document.getElementById('channel-id').value = channel.id;
+            document.getElementById('channel-name').value = channel.name;
+            document.getElementById('channel-subscribers').value = channel.subscribers;
+            document.getElementById('channel-price').value = channel.price;
+            document.getElementById('channel-category').value = channel.category;
+            document.getElementById('channel-link').value = channel.link;
+            document.getElementById('channel-monetized').checked = channel.monetized;
+            document.getElementById('channel-description').value = channel.description || '';
+            document.getElementById('channel-image').value = channel.image;
+            
+            // Update button text
+            document.getElementById('save-channel').innerHTML = '<i class="fas fa-save"></i> Update Channel';
+            
+            // Show cancel button
+            document.getElementById('cancel-edit').style.display = 'inline-block';
+            
+            // Scroll to form
+            document.querySelector('.admin-content').scrollIntoView({ behavior: 'smooth' });
+            
+            showNotification(`Editing channel: ${channel.name}`, 'info');
+        }
+        
+        function deleteChannel(channelId) {
+            if (!confirm('Are you sure you want to delete this channel? This action cannot be undone.')) {
+                return;
+            }
+            
+            const channels = JSON.parse(localStorage.getItem(CHANNELS_KEY)) || [];
+            const updatedChannels = channels.filter(channel => channel.id !== channelId);
+            
+            localStorage.setItem(CHANNELS_KEY, JSON.stringify(updatedChannels));
+            
+            showNotification('Channel deleted successfully!', 'success');
+            loadChannelsTable();
+            loadDashboardStats();
+            
+            // If we were editing this channel, clear the form
+            if (editingChannelId === channelId) {
+                clearChannelForm();
+            }
+        }
+        
+        function clearChannelForm() {
+            document.getElementById('channel-form').reset();
+            document.getElementById('channel-id').value = '';
+            document.getElementById('save-channel').innerHTML = '<i class="fas fa-save"></i> Save Channel';
+            document.getElementById('cancel-edit').style.display = 'none';
+            editingChannelId = null;
+            
+            // Set default image
+            if (SAMPLE_IMAGES.length > 0) {
+                document.getElementById('channel-image').value = SAMPLE_IMAGES[0];
+            }
+        }
+        
+        function cancelEditChannel() {
+            clearChannelForm();
+            showNotification('Edit cancelled.', 'info');
+        }
+        
+        function loadSampleImages() {
+            const container = document.getElementById('sample-images');
+            
+            SAMPLE_IMAGES.forEach((imageUrl, index) => {
+                const imgDiv = document.createElement('div');
+                imgDiv.className = 'image-preview-item';
+                if (index === 0) imgDiv.classList.add('active');
+                
+                imgDiv.innerHTML = `<img src="${imageUrl}" alt="Sample ${index + 1}">`;
+                
+                imgDiv.addEventListener('click', function() {
+                    // Remove active class from all images
+                    document.querySelectorAll('.image-preview-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    
+                    // Add active class to clicked image
+                    this.classList.add('active');
+                    
+                    // Set the image URL in the form
+                    document.getElementById('channel-image').value = imageUrl;
+                });
+                
+                container.appendChild(imgDiv);
+            });
+        }
+        
+        // ===== CATEGORY MANAGEMENT =====
+        function setupCategoryManagement() {
+            document.getElementById('add-category-btn').addEventListener('click', addCategory);
+            
+            // Allow adding category with Enter key
+            document.getElementById('new-category').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addCategory();
+                }
+            });
+        }
+        
+        function loadCategoriesList() {
+            const categories = JSON.parse(localStorage.getItem(CATEGORIES_KEY)) || [];
+            const container = document.getElementById('categories-list');
+            
+            // Clear existing categories
+            container.innerHTML = '';
+            
+            if (categories.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-light); font-style: italic;">No categories found.</p>';
+                return;
+            }
+            
+            // Add each category
+            categories.forEach(category => {
+                const categoryItem = document.createElement('div');
+                categoryItem.className = 'category-item';
+                
+                categoryItem.innerHTML = `
+                    <span>${category}</span>
+                    <button class="delete-category" data-category="${category}">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                
+                container.appendChild(categoryItem);
+            });
+            
+            // Add event listeners to delete buttons
+            document.querySelectorAll('.delete-category').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    deleteCategory(category);
+                });
+            });
+        }
+        
+        function addCategory() {
+            const newCategoryInput = document.getElementById('new-category');
+            const newCategory = newCategoryInput.value.trim();
+            
+            if (!newCategory) {
+                showNotification('Please enter a category name.', 'error');
+                return;
+            }
+            
+            // Get existing categories
+            const categories = JSON.parse(localStorage.getItem(CATEGORIES_KEY)) || [];
+            
+            // Check if category already exists
+            if (categories.includes(newCategory)) {
+                showNotification('This category already exists.', 'error');
+                newCategoryInput.value = '';
+                newCategoryInput.focus();
+                return;
+            }
+            
+            // Add new category
+            categories.push(newCategory);
+            localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
+            
+            // Clear input and refresh
+            newCategoryInput.value = '';
+            newCategoryInput.focus();
+            
+            showNotification(`Category "${newCategory}" added successfully!`, 'success');
+            
+            // Refresh category lists
+            loadCategoriesList();
+            loadCategoryDropdown();
+            loadDashboardStats();
+        }
+        
+        function deleteCategory(categoryToDelete) {
+            if (!confirm(`Are you sure you want to delete the category "${categoryToDelete}"? Channels using this category will need to be updated.`)) {
+                return;
+            }
+            
+            // Get existing categories
+            const categories = JSON.parse(localStorage.getItem(CATEGORIES_KEY)) || [];
+            
+            // Filter out the category to delete
+            const updatedCategories = categories.filter(category => category !== categoryToDelete);
+            
+            // Save updated categories
+            localStorage.setItem(CATEGORIES_KEY, JSON.stringify(updatedCategories));
+            
+            showNotification(`Category "${categoryToDelete}" deleted successfully!`, 'success');
+            
+            // Refresh category lists
+            loadCategoriesList();
+            loadCategoryDropdown();
+            loadDashboardStats();
+        }
+        
+        // ===== PASSWORD MANAGEMENT =====
+        function setupPasswordChange() {
+            const newPasswordInput = document.getElementById('new-password');
+            const changePasswordBtn = document.getElementById('change-password-btn');
+            
+            // Password strength indicator
+            newPasswordInput.addEventListener('input', function() {
+                const password = this.value;
+                const strengthBar = document.getElementById('password-strength-bar');
+                
+                // Calculate password strength
+                let strength = 0;
+                
+                // Length check
+                if (password.length >= 8) strength += 1;
+                if (password.length >= 12) strength += 1;
+                
+                // Complexity checks
+                if (/[A-Z]/.test(password)) strength += 1;
+                if (/[0-9]/.test(password)) strength += 1;
+                if (/[^A-Za-z0-9]/.test(password)) strength += 1;
+                
+                // Update strength bar
+                if (strength <= 2) {
+                    strengthBar.className = 'password-strength-bar weak';
+                } else if (strength <= 4) {
+                    strengthBar.className = 'password-strength-bar medium';
+                } else {
+                    strengthBar.className = 'password-strength-bar strong';
+                }
+            });
+            
+            // Change password button
+            changePasswordBtn.addEventListener('click', changePassword);
+        }
+        
+        function changePassword() {
+            const currentPassword = document.getElementById('current-password').value;
+            const newPassword = document.getElementById('new-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            const storedPassword = localStorage.getItem(ADMIN_PASSWORD_KEY);
+            
+            // Validate current password
+            if (currentPassword !== storedPassword) {
+                showNotification('Current password is incorrect.', 'error');
+                document.getElementById('current-password').focus();
+                return;
+            }
+            
+            // Validate new password
+            if (newPassword.length < 8) {
+                showNotification('New password must be at least 8 characters long.', 'error');
+                document.getElementById('new-password').focus();
+                return;
+            }
+            
+            // Check if passwords match
+            if (newPassword !== confirmPassword) {
+                showNotification('New passwords do not match.', 'error');
+                document.getElementById('confirm-password').focus();
+                return;
+            }
+            
+            // Save new password
+            localStorage.setItem(ADMIN_PASSWORD_KEY, newPassword);
+            
+            // Clear form
+            document.getElementById('current-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-password').value = '';
+            document.getElementById('password-strength-bar').className = 'password-strength-bar';
+            
+            showNotification('Password changed successfully!', 'success');
+        }
+        
+        // ===== NOTIFICATION FUNCTION =====
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            
+            // Set color based on type
+            if (type === 'success') {
+                notification.style.borderLeftColor = '#28a745';
+            } else if (type === 'error') {
+                notification.style.borderLeftColor = '#dc3545';
+            } else {
+                notification.style.borderLeftColor = '#c9a35e';
+            }
+            
+            notification.classList.add('active');
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('active');
+            }, 3000);
+        }
+    </script>
+<script>
+if (localStorage.getItem("SITE_LOCK") === "YES") {
+  document.body.innerHTML = `
+    <div style="height:100vh;display:flex;align-items:center;justify-content:center;">
+      <h1>Website Locked</h1>
+    </div>
+  `;
+}
+</script>
+
+<script>
+var __artnClicks = 0;
+
+var __artnLogo = document.getElementById("logo");
+
+if (__artnLogo) {
+  __artnLogo.addEventListener("click", function () {
+    __artnClicks++;
+
+    if (__artnClicks === 10) {
+      __artnClicks = 0;
+
+      var pass = prompt("Enter Admin Password");
+
+      if (pass === "ashuk2701") {
+        window.location.href = "admin.html";
+      } else if (pass === "LOCK") {
+        document.body.innerHTML =
+          "<h1 style='text-align:center;margin-top:20%'>Website Locked</h1>";
+      } else if (pass === "UNLOCK") {
+        location.reload();
+      } else {
+        alert("Wrong Password");
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>

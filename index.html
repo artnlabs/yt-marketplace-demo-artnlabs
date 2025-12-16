@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARTN LABS® | YouTube Channel Marketplace</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== GLOBAL STYLES ===== */
+        :root {
+            --primary: #0a0a0a;
+            --secondary: #1a1a1a;
+            --accent: #c9a35e;
+            --accent-light: #e6c27e;
+            --text: #f5f5f5;
+            --text-light: #b0b0b0;
+            --success: #28a745;
+            --danger: #dc3545;
+            --border: #333;
+            --shadow: rgba(0, 0, 0, 0.5);
+            --card-bg: #151515;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary);
+            color: var(--text);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Background watermark */
+        body::before {
+            content: "ARTNLABS CARD";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 12vw;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.03);
+            z-index: -1;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        /* ===== UTILITY CLASSES ===== */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: var(--accent);
+            color: var(--primary);
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-light);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(201, 163, 94, 0.1);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background-color: rgba(40, 167, 69, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .badge-danger {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .badge-neutral {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            border: 1px solid var(--border);
+        }
+
+        /* ===== HEADER & NAVIGATION ===== */
+        header {
+            background-color: var(--secondary);
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            padding: 5px;
+            cursor: pointer;
+        }
+
+        .logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .brand-info h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .brand-info p {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+            padding: 5px 0;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--accent);
+        }
+
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--accent);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .demo-label {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--accent);
+            color: var(--primary);
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border-radius: 4px;
+            z-index: 101;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        main {
+            padding: 40px 0;
+            min-height: calc(100vh - 200px);
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--accent), var(--accent-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .page-header p {
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* ===== CHANNEL LISTINGS ===== */
+        .filters {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .search-box {
+            display: flex;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px 15px;
+            background-color: var(--secondary);
+            border: 1px solid var(--border);
+            border-right: none;
+            color: var(--text);
+            border-radius: 4px 0 0 4px;
+        }
+
+        .search-box button {
+            padding: 12px 20px;
+            background-color: var(--accent);
+            color: var(--primary);
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+
+        .category-filter {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 8px 15px;
+            background-color: var(--secondary);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .category-btn:hover, .category-btn.active {
+            background-color: var(--accent);
+            color: var(--primary);
+            border-color: var(--accent);
+        }
+
+        .channels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .channel-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .channel-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px var(--shadow);
+            border-color: var(--accent);
+        }
+
+        .channel-image {
+            height: 180px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .channel-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .channel-card:hover .channel-image img {
+            transform: scale(1.05);
+        }
+
+        .image-overlay {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .channel-content {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .channel-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .channel-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .channel-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .channel-details {
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .detail-label {
+            color: var(--text-light);
+        }
+
+        .channel-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .card-actions .btn {
+            flex: 1;
+            padding: 10px;
+        }
+
+        /* ===== IMAGE MODAL ===== */
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+
+        .modal-content img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        /* ===== SELL FORM ===== */
+        .sell-form-container {
+            max-width: 700px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: var(--secondary);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text);
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background-color: var(--secondary);
+            padding: 30px 0;
+            border-top: 1px solid var(--border);
+            margin-top: 50px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-logo img {
+            width: 40px;
+            height: 40px;
+        }
+
+        .footer-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        .footer-info p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .footer-contact a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* ===== ADMIN PANEL ===== */
+        .admin-login {
+            max-width: 400px;
+            margin: 50px auto;
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            display: none;
+        }
+
+        .admin-login.active {
+            display: block;
+        }
+
+        .admin-section {
+            display: none;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        .admin-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .admin-tab {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .admin-tab.active {
+            color: var(--accent);
+        }
+
+        .admin-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--accent);
+        }
+
+        .admin-content {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid var(--border);
+        }
+
+        .admin-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .admin-list {
+            margin-top: 30px;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .admin-table th, .admin-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .admin-table th {
+            background-color: rgba(255, 255, 255, 0.05);
+            font-weight: 600;
+        }
+
+        .admin-table tr:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-right: 5px;
+        }
+
+        .action-btn.edit {
+            background-color: rgba(201, 163, 94, 0.2);
+            color: var(--accent);
+        }
+
+        .action-btn.delete {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: var(--danger);
+        }
+
+        /* ===== RESPONSIVE STYLES ===== */
+        @media (max-width: 992px) {
+            .channels-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background-color: var(--secondary);
+                flex-direction: column;
+                padding: 20px;
+                box-shadow: 0 10px 20px var(--shadow);
+                border-top: 1px solid var(--border);
+            }
+            
+            nav ul.active {
+                display: flex;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .filters {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .search-box {
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .page-header h2 {
+                font-size: 2rem;
+            }
+            
+            .channels-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .sell-form-container {
+                padding: 20px;
+            }
+            
+            .admin-content {
+                padding: 15px;
+            }
+            
+            .admin-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .admin-tab {
+                padding: 10px 15px;
+            }
+        }
+
+        /* ===== NOTIFICATION ===== */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: var(--secondary);
+            border-left: 4px solid var(--accent);
+            border-radius: 4px;
+            box-shadow: 0 5px 15px var(--shadow);
+            z-index: 1000;
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .notification.active {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- DEMO WEBSITE LABEL -->
+    <div class="demo-label">DEMO WEBSITE</div>
+    
+    <!-- HEADER -->
+    <header>
+        <div class="container header-content">
+            <div class="logo-container" id="logo-container">
+                <div class="logo" id="admin-logo">
+               <img src="https://i.ibb.co/YBS9X12H/1765857060136.png" alt="ARTN LABS Logo" id="logo">
+                </div>
+                <div class="brand-info">
+                    <h1>ARTN LABS®</h1>
+                    <p>Engineering Smart Digital Systems</p>
+                </div>
+            </div>
+            
+            <button class="mobile-menu-btn" id="mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <nav>
+                <ul id="nav-menu">
+                    <li><a href="index.html" class="active">Buy Channels</a></li>
+                    <li><a href="sell.html">Sell Channel</a></li>
+                    <li><a href="#" id="admin-link">Admin</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <!-- MAIN CONTENT -->
+    <main>
+        <div class="container">
+            <!-- BUY PAGE CONTENT -->
+            <div id="buy-page">
+                <div class="page-header">
+                    <h2>Premium YouTube Channels</h2>
+                    <p>Browse our exclusive collection of monetized YouTube channels available for immediate acquisition.</p>
+                </div>
+                
+                <!-- Filters -->
+                <div class="filters">
+                    <div class="search-box">
+                        <input type="text" id="search-input" placeholder="Search channels...">
+                        <button id="search-btn"><i class="fas fa-search"></i></button>
+                    </div>
+                    
+                    <div class="category-filter" id="category-filter">
+                        <!-- Categories will be dynamically loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Channels Grid -->
+                <div class="channels-grid" id="channels-grid">
+                    <!-- Channel cards will be dynamically loaded here -->
+                </div>
+                
+                <!-- No results message -->
+                <div id="no-results" style="display: none; text-align: center; padding: 50px;">
+                    <h3>No channels found</h3>
+                    <p>Try adjusting your search or filter criteria</p>
+                </div>
+            </div>
+            
+            <!-- Image Modal -->
+            <div class="image-modal" id="image-modal">
+                <div class="modal-content">
+                    <button class="close-modal" id="close-modal">&times;</button>
+                    <img id="modal-image" src="" alt="Channel Preview">
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <img src="https://i.ibb.co/YBS9X12H/1765857060136.png" alt="ARTN LABS Logo">
+                    <div class="footer-info">
+                        <h3>ARTN LABS®</h3>
+                        <p>Engineering Smart Digital Systems</p>
+                    </div>
+                </div>
+                
+                <div class="footer-contact">
+                    <a href="https://wa.me/7324980654" target="_blank">
+                        <i class="fab fa-whatsapp"></i> Contact via WhatsApp
+                    </a>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                &copy; 2023 ARTN LABS®. All rights reserved. | This is a demonstration website.
+            </div>
+        </div>
+    </footer>
+    
+    <!-- NOTIFICATION -->
+    <div class="notification" id="notification"></div>
+    
+    <script>
+        // ===== GLOBAL VARIABLES =====
+        const WHATSAPP_NUMBER = "7324980654";
+        const ADMIN_PASSWORD_KEY = "admin_password";
+        const DEFAULT_PASSWORD = "ashuk2701";
+        const CATEGORIES_KEY = "yt_categories";
+        const CHANNELS_KEY = "yt_channels";
+        
+        // ===== INITIALIZE DATA =====
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize localStorage data if not exists
+            initializeData();
+            
+            // Load channels and categories for the buy page
+            if (window.location.pathname.endsWith('index.html') || window.location.pathname === '/') {
+                loadCategories();
+                loadChannels();
+                setupEventListeners();
+            }
+            
+            // Setup admin logo click listener
+            document.getElementById('admin-logo').addEventListener('click', handleAdminLogoClick);
+            
+            // Setup mobile menu
+            document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+                document.getElementById('nav-menu').classList.toggle('active');
+            });
+            
+            // Setup admin link
+            document.getElementById('admin-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                window.location.href = 'admin.html';
+            });
+        });
+        
+        // ===== DATA INITIALIZATION =====
+        function initializeData() {
+            // Initialize categories if not exists
+            if (!localStorage.getItem(CATEGORIES_KEY)) {
+                const defaultCategories = [
+                    "Gaming", "Education", "Music", "Shorts", 
+                    "Tech", "News", "Finance", "Comedy", "Vlog"
+                ];
+                localStorage.setItem(CATEGORIES_KEY, JSON.stringify(defaultCategories));
+            }
+            
+            // Initialize channels if not exists
+            if (!localStorage.getItem(CHANNELS_KEY)) {
+                const defaultChannels = [
+                    {
+                        id: 1,
+                        name: "Tech Reviews Pro",
+                        subscribers: 125000,
+                        monetized: true,
+                        category: "Tech",
+                        price: 450000,
+                        link: "https://youtube.com/c/TechReviewsPro",
+                        image: "https://images.unsplash.com/photo-1611224923853-80b023f02d71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80",
+                        description: "High-quality tech reviews and gadget unboxings"
+                    },
+                    {
+                        id: 2,
+                        name: "Gaming Universe",
+                        subscribers: 250000,
+                        monetized: true,
+                        category: "Gaming",
+                        price: 750000,
+                        link: "https://youtube.com/c/GamingUniverse",
+                        image: "https://images.unsplash.com/photo-1511512578047-dfb367046420?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80",
+                        description: "Gameplay, walkthroughs and esports coverage"
+                    },
+                    {
+                        id: 3,
+                        name: "Finance Simplified",
+                        subscribers: 85000,
+                        monetized: false,
+                        category: "Finance",
+                        price: 180000,
+                        link: "https://youtube.com/c/FinanceSimplified",
+                        image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80",
+                        description: "Personal finance and investment advice"
+                    },
+                    {
+                        id: 4,
+                        name: "Cooking Masterclass",
+                        subscribers: 150000,
+                        monetized: true,
+                        category: "Education",
+                        price: 500000,
+                        link: "https://youtube.com/c/CookingMasterclass",
+                        image: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80",
+                        description: "Professional cooking tutorials and recipes"
+                    },
+                    {
+                        id: 5,
+                        name: "Travel Vlogs",
+                        subscribers: 95000,
+                        monetized: true,
+                        category: "Vlog",
+                        price: 350000,
+                        link: "https://youtube.com/c/TravelVlogs",
+                        image: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80",
+                        description: "Travel adventures from around the world"
+                    },
+                    {
+                        id: 6,
+                        name: "Music Covers",
+                        subscribers: 175000,
+                        monetized: true,
+                        category: "Music",
+                        price: 600000,
+                        link: "https://youtube.com/c/MusicCovers",
+                        image: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80",
+                        description: "Popular song covers and original music"
+                    }
+                ];
+                localStorage.setItem(CHANNELS_KEY, JSON.stringify(defaultChannels));
+            }
+            
+            // Initialize admin password if not exists
+            if (!localStorage.getItem(ADMIN_PASSWORD_KEY)) {
+                localStorage.setItem(ADMIN_PASSWORD_KEY, DEFAULT_PASSWORD);
+            }
+        }
+        
+        // ===== CATEGORY FUNCTIONS =====
+        function loadCategories() {
+            const categories = JSON.parse(localStorage.getItem(CATEGORIES_KEY)) || [];
+            const categoryFilter = document.getElementById('category-filter');
+            
+            // Clear existing categories
+            categoryFilter.innerHTML = '<button class="category-btn active" data-category="all">All Channels</button>';
+            
+            // Add each category as a filter button
+            categories.forEach(category => {
+                const button = document.createElement('button');
+                button.className = 'category-btn';
+                button.setAttribute('data-category', category);
+                button.textContent = category;
+                categoryFilter.appendChild(button);
+            });
+            
+            // Add event listeners to category buttons
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                    
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    // Filter channels
+                    filterChannels();
+                });
+            });
+        }
+        
+        // ===== CHANNEL FUNCTIONS =====
+        function loadChannels() {
+            const channels = JSON.parse(localStorage.getItem(CHANNELS_KEY)) || [];
+            const channelsGrid = document.getElementById('channels-grid');
+            
+            // Clear existing channels
+            channelsGrid.innerHTML = '';
+            
+            // Display each channel
+            channels.forEach(channel => {
+                const channelCard = createChannelCard(channel);
+                channelsGrid.appendChild(channelCard);
+            });
+            
+            // Show/hide no results message
+            document.getElementById('no-results').style.display = channels.length === 0 ? 'block' : 'none';
+        }
+        
+        function createChannelCard(channel) {
+            const card = document.createElement('div');
+            card.className = 'channel-card';
+            card.setAttribute('data-category', channel.category);
+            card.setAttribute('data-name', channel.name.toLowerCase());
+            
+            // Format numbers with commas
+            const formattedSubs = channel.subscribers.toLocaleString();
+            const formattedPrice = channel.price.toLocaleString('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                maximumFractionDigits: 0
+            });
+            
+            card.innerHTML = `
+                <div class="channel-image">
+                    <img src="${channel.image}" alt="${channel.name}">
+                    <div class="image-overlay">
+                        <span class="badge ${channel.monetized ? 'badge-success' : 'badge-danger'}">
+                            ${channel.monetized ? 'Monetized' : 'Not Monetized'}
+                        </span>
+                        <span class="badge badge-neutral">${channel.category}</span>
+                    </div>
+                </div>
+                <div class="channel-content">
+                    <h3 class="channel-title">${channel.name}</h3>
+                    
+                    <div class="channel-stats">
+                        <div class="channel-stat">
+                            <span class="stat-value">${formattedSubs}</span>
+                            <span class="stat-label">Subscribers</span>
+                        </div>
+                        <div class="channel-stat">
+                            <span class="stat-value">${channel.monetized ? 'Yes' : 'No'}</span>
+                            <span class="stat-label">Monetization</span>
+                        </div>
+                    </div>
+                    
+                    <div class="channel-details">
+                        <p style="margin-bottom: 15px; color: var(--text-light); font-size: 0.9rem;">${channel.description}</p>
+                        <div class="detail-item">
+                            <span class="detail-label">Category:</span>
+                            <span>${channel.category}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Channel Link:</span>
+                            <a href="${channel.link}" target="_blank" style="color: var(--accent);">Visit</a>
+                        </div>
+                    </div>
+                    
+                    <div class="channel-price">${formattedPrice}</div>
+                    
+                    <div class="card-actions">
+                        <button class="btn btn-secondary view-image-btn" data-image="${channel.image}">
+                            <i class="fas fa-expand"></i> View Image
+                        </button>
+                        <button class="btn buy-btn" data-channel='${JSON.stringify(channel).replace(/'/g, "&#39;")}'>
+                            <i class="fab fa-whatsapp"></i> Buy Now
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+        
+        function filterChannels() {
+            const activeCategory = document.querySelector('.category-btn.active').getAttribute('data-category');
+            const searchQuery = document.getElementById('search-input').value.toLowerCase();
+            const channelCards = document.querySelectorAll('.channel-card');
+            let visibleCount = 0;
+            
+            channelCards.forEach(card => {
+                const category = card.getAttribute('data-category');
+                const name = card.getAttribute('data-name');
+                const matchesCategory = activeCategory === 'all' || category === activeCategory;
+                const matchesSearch = name.includes(searchQuery) || searchQuery === '';
+                
+                if (matchesCategory && matchesSearch) {
+                    card.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Show/hide no results message
+            document.getElementById('no-results').style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+        
+        // ===== EVENT LISTENERS =====
+        function setupEventListeners() {
+            // Search input listener
+            document.getElementById('search-input').addEventListener('input', filterChannels);
+            
+            // Search button listener
+            document.getElementById('search-btn').addEventListener('click', filterChannels);
+            
+            // Buy button listeners (delegated)
+            document.addEventListener('click', function(e) {
+                // Buy button
+                if (e.target.closest('.buy-btn')) {
+                    const btn = e.target.closest('.buy-btn');
+                    const channelData = JSON.parse(btn.getAttribute('data-channel').replace(/&#39;/g, "'"));
+                    initiatePurchase(channelData);
+                }
+                
+                // View image button
+                if (e.target.closest('.view-image-btn')) {
+                    const btn = e.target.closest('.view-image-btn');
+                    const imageUrl = btn.getAttribute('data-image');
+                    openImageModal(imageUrl);
+                }
+            });
+            
+            // Image modal close
+            document.getElementById('close-modal').addEventListener('click', closeImageModal);
+            
+            // Close modal when clicking outside
+            document.getElementById('image-modal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeImageModal();
+                }
+            });
+            
+            // Close modal with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeImageModal();
+                }
+            });
+        }
+        
+        // ===== PURCHASE/SALE FUNCTIONS =====
+        function initiatePurchase(channel) {
+            // Create the WhatsApp message
+            const message = `I want to buy this YouTube channel:\n\nChannel Name: ${channel.name}\nChannel Link: ${channel.link}\nSubscribers: ${channel.subscribers.toLocaleString()}\nMonetized: ${channel.monetized ? 'Yes' : 'No'}\nPrice: ₹${channel.price.toLocaleString()}`;
+            
+            // Encode the message for URL
+            const encodedMessage = encodeURIComponent(message);
+            
+            // Create the WhatsApp URL
+            const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`;
+            
+            // Open WhatsApp in a new tab
+            window.open(whatsappUrl, '_blank');
+        }
+        
+        // ===== IMAGE MODAL FUNCTIONS =====
+        function openImageModal(imageUrl) {
+            document.getElementById('modal-image').src = imageUrl;
+            document.getElementById('image-modal').style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // Prevent scrolling
+        }
+        
+        function closeImageModal() {
+            document.getElementById('image-modal').style.display = 'none';
+            document.body.style.overflow = 'auto'; // Re-enable scrolling
+        }
+        
+        // ===== ADMIN ACCESS FUNCTION =====
+        let adminClickCount = 0;
+        let adminClickTimer = null;
+        
+        function handleAdminLogoClick() {
+            adminClickCount++;
+            
+            // Clear previous timer
+            if (adminClickTimer) {
+                clearTimeout(adminClickTimer);
+            }
+            
+            // Set timer to reset count after 3 seconds
+            adminClickTimer = setTimeout(() => {
+                adminClickCount = 0;
+            }, 3000);
+            
+            // If clicked 5 times, redirect to admin page
+            if (adminClickCount >= 5) {
+                adminClickCount = 0;
+                showNotification('Admin access unlocked. Redirecting to admin panel...', 'success');
+                
+                // Redirect after a short delay
+                setTimeout(() => {
+                    window.location.href = 'admin.html';
+                }, 1500);
+            }
+        }
+        
+        // ===== NOTIFICATION FUNCTION =====
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            
+            // Set color based on type
+            if (type === 'success') {
+                notification.style.borderLeftColor = '#28a745';
+            } else if (type === 'error') {
+                notification.style.borderLeftColor = '#dc3545';
+            } else {
+                notification.style.borderLeftColor = '#c9a35e';
+            }
+            
+            notification.classList.add('active');
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('active');
+            }, 3000);
+        }
+    </script>
+
+</body>
+</html>
